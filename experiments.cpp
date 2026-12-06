@@ -7,17 +7,30 @@
 // server's 30-second step, and record whether the legitimate code is accepted
 // and how many distinct codes the verifier would accept at that moment.
 //
-// Usage: ./experiments [output.csv]     (default: results.csv)
+// Experiment 2: guessing with and without an attempt limit
+//
+// An attacker who does not know the secret sends random 6-digit codes at a
+// fixed rate for one hour. We test window = 0 and 1, each with no attempt
+// limit, the NIST maximum of 100, and a strict limit of 10, and record how many
+// guesses the verifier allowed and whether any guess got in.
+//
+// Usage: ./experiments [results.csv]
+// Writes results.csv and acceptance_summary.csv (Experiment 1) and
+// guessing_results.csv and guessing_summary.csv (Experiment 2).
 
 #include "totp.h"
 #include "verifier.h"
 
+#include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -33,6 +46,14 @@ const int kMinOffset = -90;
 const int kMaxOffset = 90;
 const int kOffsetStride = 5;
 
+// Experiment 2 settings
+const int kGuessesPerSecond = 10;
+const int kAttackSeconds = 60 * 60;  // one hour, about as long as the AuthQuake attack
+const int kMaxGuesses = kGuessesPerSecond * kAttackSeconds;  // 36,000
+const std::vector<int> kAttemptLimits = {0, 100, 10};  // 0 = no limit, 100 = NIST maximum
+const int kTrials = 200;
+const unsigned kSeed = 380;  // fixed seed so every run gives the same results
+
 // Number of distinct codes the verifier accepts at serverTime with this window.
 int distinctValidCodes(uint64_t serverTime, int window) {
     const int64_t current = static_cast<int64_t>(serverTime / kStep);
@@ -45,10 +66,25 @@ int distinctValidCodes(uint64_t serverTime, int window) {
     return static_cast<int>(codes.size());
 }
 
-}  // namespace
+// Percent with at most 2 decimals and no trailing zeros (14.29, 100, 0),
+// the same format the PowerShell summary script produced.
+std::string formatPercent(double value) {
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(2) << value;
+    std::string s = oss.str();
+    s.erase(s.find_last_not_of('0') + 1);
+    if (s.back() == '.') s.pop_back();
+    return s;
+}
 
-int main(int argc, char* argv[]) {
-    const std::string outPath = argc > 1 ? argv[1] : "results.csv";
+// Write one CSV row with every field in quotes.
+void writeQuotedRow(std::ofstream& out, const std::vector<std::string>& fields) {
+    for (size_t i = 0; i < fields.size(); ++i) {
+        out << '"' << fields[i] << '"' << (i + 1 < fields.size() ? "," : "\n");
+    }
+}
+
+int runClockOffsetExperiment(const std::string& outPath) {
     std::ofstream out(outPath);
     if (!out) {
         std::cerr << "Cannot open " << outPath << " for writing\n";
@@ -58,7 +94,7 @@ int main(int argc, char* argv[]) {
     out << "window,position_in_step,clock_offset_s,accepted,matched_offset,reason,"
            "distinct_valid_codes\n";
 
-    // window -> offset -> (accepted count, total count), for the stdout summary
+    // window -> offset -> (accepted count, total count)
     std::map<int, std::map<int, std::pair<int, int>>> summary;
     int rows = 0;
 
@@ -89,9 +125,27 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::cout << "Wrote " << rows << " rows to " << outPath << "\n\n";
+    // acceptance_summary.csv: acceptance rate for each window and offset
+    std::ofstream summaryOut("acceptance_summary.csv");
+    if (!summaryOut) {
+        std::cerr << "Cannot open acceptance_summary.csv for writing\n";
+        return 1;
+    }
+    writeQuotedRow(summaryOut, {"window", "clock_offset_s", "accepted_trials",
+                                "total_trials", "acceptance_percent"});
+    for (int w : kWindows) {
+        for (int offset = kMinOffset; offset <= kMaxOffset; offset += kOffsetStride) {
+            const auto& c = summary[w][offset];
+            writeQuotedRow(summaryOut, {std::to_string(w), std::to_string(offset),
+                                        std::to_string(c.first), std::to_string(c.second),
+                                        formatPercent(100.0 * c.first / c.second)});
+        }
+    }
+
+    std::cout << "Experiment 1: wrote " << rows << " rows to " << outPath
+              << " and the summary to acceptance_summary.csv\n\n";
     std::cout << "Acceptance rate of a legitimate code by clock offset\n"
-              << "(averaged over positions " ;
+              << "(averaged over positions ";
     for (size_t i = 0; i < kPositions.size(); ++i) {
         std::cout << kPositions[i] << (i + 1 < kPositions.size() ? "," : "");
     }
@@ -115,6 +169,99 @@ int main(int argc, char* argv[]) {
         std::cout << "window=" << w << " -> "
                   << distinctValidCodes(kBaseStep * kStep, w) << "  ";
     }
-    std::cout << '\n';
+    std::cout << "\n\n";
     return 0;
+}
+
+int runGuessingExperiment() {
+    std::ofstream trialsOut("guessing_results.csv");
+    std::ofstream summaryOut("guessing_summary.csv");
+    if (!trialsOut || !summaryOut) {
+        std::cerr << "Cannot open the guessing CSV files for writing\n";
+        return 1;
+    }
+    trialsOut << "window,max_failures,trial,guesses_made,locked,success,guesses_to_success\n";
+    summaryOut << "window,max_failures,trials,avg_guesses_made,successes,"
+                  "success_rate_percent,expected_success_percent\n";
+
+    std::mt19937 rng(kSeed);
+    std::uniform_int_distribution<int> guessDigits(0, 999999);
+    std::uniform_int_distribution<int> secretByte(0, 255);
+    // random start time between 2023 and 2026 so trials don't share time steps
+    std::uniform_int_distribution<uint64_t> startTime(1700000000ULL, 1790000000ULL);
+
+    std::cout << "Experiment 2: random guessing for " << kAttackSeconds / 60 << " minutes at "
+              << kGuessesPerSecond << " guesses/s (" << kMaxGuesses << " guesses max), "
+              << kTrials << " trials per setting\n\n";
+    std::cout << std::setw(8) << "window" << std::setw(14) << "limit"
+              << std::setw(16) << "avg guesses" << std::setw(12) << "successes"
+              << std::setw(14) << "simulated" << std::setw(12) << "expected" << '\n';
+
+    for (int window : kWindows) {
+        for (int limit : kAttemptLimits) {
+            long long totalGuesses = 0;
+            int successes = 0;
+
+            for (int trial = 1; trial <= kTrials; ++trial) {
+                // each trial attacks a different account with its own random secret
+                std::string secret(20, '\0');
+                for (char& c : secret) c = static_cast<char>(secretByte(rng));
+                const uint64_t start = startTime(rng);
+
+                TotpVerifier verifier(secret, window, limit, kStep);
+                int guesses = 0;
+                int guessesToSuccess = 0;
+                bool success = false;
+
+                // stop when a guess gets in, the account locks, or the hour is over
+                while (guesses < kMaxGuesses && !verifier.locked()) {
+                    char code[7];
+                    std::snprintf(code, sizeof(code), "%06d", guessDigits(rng));
+                    const uint64_t now = start + guesses / kGuessesPerSecond;
+                    ++guesses;
+                    if (verifier.verify(code, now).accepted) {
+                        success = true;
+                        guessesToSuccess = guesses;
+                        break;
+                    }
+                }
+
+                totalGuesses += guesses;
+                successes += success ? 1 : 0;
+                trialsOut << window << ',' << limit << ',' << trial << ',' << guesses << ','
+                          << (verifier.locked() ? 1 : 0) << ',' << (success ? 1 : 0) << ','
+                          << (success ? std::to_string(guessesToSuccess) : "") << '\n';
+            }
+
+            // chance that at least one of n guesses hits one of the (2w+1) valid codes
+            const int allowed = (limit == 0) ? kMaxGuesses : limit;
+            const double perGuess = (2.0 * window + 1.0) / 1e6;
+            const double expected = 100.0 * (1.0 - std::pow(1.0 - perGuess, allowed));
+            const double avgGuesses = static_cast<double>(totalGuesses) / kTrials;
+            const double simulated = 100.0 * successes / kTrials;
+
+            summaryOut << window << ',' << limit << ',' << kTrials << ','
+                       << std::fixed << std::setprecision(1) << avgGuesses << ','
+                       << successes << ',' << std::setprecision(2) << simulated << ','
+                       << std::setprecision(4) << expected << '\n';
+
+            std::cout << std::setw(8) << window
+                      << std::setw(14) << (limit == 0 ? std::string("none") : std::to_string(limit))
+                      << std::setw(16) << std::fixed << std::setprecision(1) << avgGuesses
+                      << std::setw(12) << successes
+                      << std::setw(13) << std::setprecision(2) << simulated << '%'
+                      << std::setw(11) << std::setprecision(4) << expected << "%\n";
+        }
+    }
+
+    std::cout << "\nWrote guessing_results.csv and guessing_summary.csv\n";
+    return 0;
+}
+
+}  // namespace
+
+int main(int argc, char* argv[]) {
+    const std::string outPath = argc > 1 ? argv[1] : "results.csv";
+    if (runClockOffsetExperiment(outPath) != 0) return 1;
+    return runGuessingExperiment();
 }

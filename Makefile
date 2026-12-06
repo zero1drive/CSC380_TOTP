@@ -36,7 +36,8 @@ totp_demo: main.cpp $(CORE) $(HEADERS) Makefile
 test: test_totp
 	./test_totp
 
-# Regenerate results.csv from the window/clock-offset experiment
+# Run both experiments: writes results.csv + acceptance_summary.csv (clock offset)
+# and guessing_results.csv + guessing_summary.csv (guessing / attempt limit)
 results: experiments
 	./experiments results.csv
 
