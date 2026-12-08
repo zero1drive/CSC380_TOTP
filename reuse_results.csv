@@ -1,0 +1,281 @@
+scenario,window,position_in_step,replay_delay_s,login_accepted,valid_without_blocking,replay_accepted,replay_reason
+same_code,0,0,0,1,1,0,reused
+same_code,0,0,5,1,1,0,reused
+same_code,0,0,10,1,1,0,reused
+same_code,0,0,15,1,1,0,reused
+same_code,0,0,20,1,1,0,reused
+same_code,0,0,25,1,1,0,reused
+same_code,0,0,30,1,0,0,no match
+same_code,0,0,35,1,0,0,no match
+same_code,0,0,40,1,0,0,no match
+same_code,0,0,45,1,0,0,no match
+same_code,0,0,50,1,0,0,no match
+same_code,0,0,55,1,0,0,no match
+same_code,0,0,60,1,0,0,no match
+same_code,0,0,65,1,0,0,no match
+same_code,0,0,70,1,0,0,no match
+same_code,0,0,75,1,0,0,no match
+same_code,0,0,80,1,0,0,no match
+same_code,0,0,85,1,0,0,no match
+same_code,0,0,90,1,0,0,no match
+older_code,0,0,0,1,0,0,no match
+same_code,0,5,0,1,1,0,reused
+same_code,0,5,5,1,1,0,reused
+same_code,0,5,10,1,1,0,reused
+same_code,0,5,15,1,1,0,reused
+same_code,0,5,20,1,1,0,reused
+same_code,0,5,25,1,0,0,no match
+same_code,0,5,30,1,0,0,no match
+same_code,0,5,35,1,0,0,no match
+same_code,0,5,40,1,0,0,no match
+same_code,0,5,45,1,0,0,no match
+same_code,0,5,50,1,0,0,no match
+same_code,0,5,55,1,0,0,no match
+same_code,0,5,60,1,0,0,no match
+same_code,0,5,65,1,0,0,no match
+same_code,0,5,70,1,0,0,no match
+same_code,0,5,75,1,0,0,no match
+same_code,0,5,80,1,0,0,no match
+same_code,0,5,85,1,0,0,no match
+same_code,0,5,90,1,0,0,no match
+older_code,0,5,0,1,0,0,no match
+same_code,0,10,0,1,1,0,reused
+same_code,0,10,5,1,1,0,reused
+same_code,0,10,10,1,1,0,reused
+same_code,0,10,15,1,1,0,reused
+same_code,0,10,20,1,0,0,no match
+same_code,0,10,25,1,0,0,no match
+same_code,0,10,30,1,0,0,no match
+same_code,0,10,35,1,0,0,no match
+same_code,0,10,40,1,0,0,no match
+same_code,0,10,45,1,0,0,no match
+same_code,0,10,50,1,0,0,no match
+same_code,0,10,55,1,0,0,no match
+same_code,0,10,60,1,0,0,no match
+same_code,0,10,65,1,0,0,no match
+same_code,0,10,70,1,0,0,no match
+same_code,0,10,75,1,0,0,no match
+same_code,0,10,80,1,0,0,no match
+same_code,0,10,85,1,0,0,no match
+same_code,0,10,90,1,0,0,no match
+older_code,0,10,0,1,0,0,no match
+same_code,0,15,0,1,1,0,reused
+same_code,0,15,5,1,1,0,reused
+same_code,0,15,10,1,1,0,reused
+same_code,0,15,15,1,0,0,no match
+same_code,0,15,20,1,0,0,no match
+same_code,0,15,25,1,0,0,no match
+same_code,0,15,30,1,0,0,no match
+same_code,0,15,35,1,0,0,no match
+same_code,0,15,40,1,0,0,no match
+same_code,0,15,45,1,0,0,no match
+same_code,0,15,50,1,0,0,no match
+same_code,0,15,55,1,0,0,no match
+same_code,0,15,60,1,0,0,no match
+same_code,0,15,65,1,0,0,no match
+same_code,0,15,70,1,0,0,no match
+same_code,0,15,75,1,0,0,no match
+same_code,0,15,80,1,0,0,no match
+same_code,0,15,85,1,0,0,no match
+same_code,0,15,90,1,0,0,no match
+older_code,0,15,0,1,0,0,no match
+same_code,0,20,0,1,1,0,reused
+same_code,0,20,5,1,1,0,reused
+same_code,0,20,10,1,0,0,no match
+same_code,0,20,15,1,0,0,no match
+same_code,0,20,20,1,0,0,no match
+same_code,0,20,25,1,0,0,no match
+same_code,0,20,30,1,0,0,no match
+same_code,0,20,35,1,0,0,no match
+same_code,0,20,40,1,0,0,no match
+same_code,0,20,45,1,0,0,no match
+same_code,0,20,50,1,0,0,no match
+same_code,0,20,55,1,0,0,no match
+same_code,0,20,60,1,0,0,no match
+same_code,0,20,65,1,0,0,no match
+same_code,0,20,70,1,0,0,no match
+same_code,0,20,75,1,0,0,no match
+same_code,0,20,80,1,0,0,no match
+same_code,0,20,85,1,0,0,no match
+same_code,0,20,90,1,0,0,no match
+older_code,0,20,0,1,0,0,no match
+same_code,0,25,0,1,1,0,reused
+same_code,0,25,5,1,0,0,no match
+same_code,0,25,10,1,0,0,no match
+same_code,0,25,15,1,0,0,no match
+same_code,0,25,20,1,0,0,no match
+same_code,0,25,25,1,0,0,no match
+same_code,0,25,30,1,0,0,no match
+same_code,0,25,35,1,0,0,no match
+same_code,0,25,40,1,0,0,no match
+same_code,0,25,45,1,0,0,no match
+same_code,0,25,50,1,0,0,no match
+same_code,0,25,55,1,0,0,no match
+same_code,0,25,60,1,0,0,no match
+same_code,0,25,65,1,0,0,no match
+same_code,0,25,70,1,0,0,no match
+same_code,0,25,75,1,0,0,no match
+same_code,0,25,80,1,0,0,no match
+same_code,0,25,85,1,0,0,no match
+same_code,0,25,90,1,0,0,no match
+older_code,0,25,0,1,0,0,no match
+same_code,0,29,0,1,1,0,reused
+same_code,0,29,5,1,0,0,no match
+same_code,0,29,10,1,0,0,no match
+same_code,0,29,15,1,0,0,no match
+same_code,0,29,20,1,0,0,no match
+same_code,0,29,25,1,0,0,no match
+same_code,0,29,30,1,0,0,no match
+same_code,0,29,35,1,0,0,no match
+same_code,0,29,40,1,0,0,no match
+same_code,0,29,45,1,0,0,no match
+same_code,0,29,50,1,0,0,no match
+same_code,0,29,55,1,0,0,no match
+same_code,0,29,60,1,0,0,no match
+same_code,0,29,65,1,0,0,no match
+same_code,0,29,70,1,0,0,no match
+same_code,0,29,75,1,0,0,no match
+same_code,0,29,80,1,0,0,no match
+same_code,0,29,85,1,0,0,no match
+same_code,0,29,90,1,0,0,no match
+older_code,0,29,0,1,0,0,no match
+same_code,1,0,0,1,1,0,reused
+same_code,1,0,5,1,1,0,reused
+same_code,1,0,10,1,1,0,reused
+same_code,1,0,15,1,1,0,reused
+same_code,1,0,20,1,1,0,reused
+same_code,1,0,25,1,1,0,reused
+same_code,1,0,30,1,1,0,reused
+same_code,1,0,35,1,1,0,reused
+same_code,1,0,40,1,1,0,reused
+same_code,1,0,45,1,1,0,reused
+same_code,1,0,50,1,1,0,reused
+same_code,1,0,55,1,1,0,reused
+same_code,1,0,60,1,0,0,no match
+same_code,1,0,65,1,0,0,no match
+same_code,1,0,70,1,0,0,no match
+same_code,1,0,75,1,0,0,no match
+same_code,1,0,80,1,0,0,no match
+same_code,1,0,85,1,0,0,no match
+same_code,1,0,90,1,0,0,no match
+older_code,1,0,0,1,1,0,reused
+same_code,1,5,0,1,1,0,reused
+same_code,1,5,5,1,1,0,reused
+same_code,1,5,10,1,1,0,reused
+same_code,1,5,15,1,1,0,reused
+same_code,1,5,20,1,1,0,reused
+same_code,1,5,25,1,1,0,reused
+same_code,1,5,30,1,1,0,reused
+same_code,1,5,35,1,1,0,reused
+same_code,1,5,40,1,1,0,reused
+same_code,1,5,45,1,1,0,reused
+same_code,1,5,50,1,1,0,reused
+same_code,1,5,55,1,0,0,no match
+same_code,1,5,60,1,0,0,no match
+same_code,1,5,65,1,0,0,no match
+same_code,1,5,70,1,0,0,no match
+same_code,1,5,75,1,0,0,no match
+same_code,1,5,80,1,0,0,no match
+same_code,1,5,85,1,0,0,no match
+same_code,1,5,90,1,0,0,no match
+older_code,1,5,0,1,1,0,reused
+same_code,1,10,0,1,1,0,reused
+same_code,1,10,5,1,1,0,reused
+same_code,1,10,10,1,1,0,reused
+same_code,1,10,15,1,1,0,reused
+same_code,1,10,20,1,1,0,reused
+same_code,1,10,25,1,1,0,reused
+same_code,1,10,30,1,1,0,reused
+same_code,1,10,35,1,1,0,reused
+same_code,1,10,40,1,1,0,reused
+same_code,1,10,45,1,1,0,reused
+same_code,1,10,50,1,0,0,no match
+same_code,1,10,55,1,0,0,no match
+same_code,1,10,60,1,0,0,no match
+same_code,1,10,65,1,0,0,no match
+same_code,1,10,70,1,0,0,no match
+same_code,1,10,75,1,0,0,no match
+same_code,1,10,80,1,0,0,no match
+same_code,1,10,85,1,0,0,no match
+same_code,1,10,90,1,0,0,no match
+older_code,1,10,0,1,1,0,reused
+same_code,1,15,0,1,1,0,reused
+same_code,1,15,5,1,1,0,reused
+same_code,1,15,10,1,1,0,reused
+same_code,1,15,15,1,1,0,reused
+same_code,1,15,20,1,1,0,reused
+same_code,1,15,25,1,1,0,reused
+same_code,1,15,30,1,1,0,reused
+same_code,1,15,35,1,1,0,reused
+same_code,1,15,40,1,1,0,reused
+same_code,1,15,45,1,0,0,no match
+same_code,1,15,50,1,0,0,no match
+same_code,1,15,55,1,0,0,no match
+same_code,1,15,60,1,0,0,no match
+same_code,1,15,65,1,0,0,no match
+same_code,1,15,70,1,0,0,no match
+same_code,1,15,75,1,0,0,no match
+same_code,1,15,80,1,0,0,no match
+same_code,1,15,85,1,0,0,no match
+same_code,1,15,90,1,0,0,no match
+older_code,1,15,0,1,1,0,reused
+same_code,1,20,0,1,1,0,reused
+same_code,1,20,5,1,1,0,reused
+same_code,1,20,10,1,1,0,reused
+same_code,1,20,15,1,1,0,reused
+same_code,1,20,20,1,1,0,reused
+same_code,1,20,25,1,1,0,reused
+same_code,1,20,30,1,1,0,reused
+same_code,1,20,35,1,1,0,reused
+same_code,1,20,40,1,0,0,no match
+same_code,1,20,45,1,0,0,no match
+same_code,1,20,50,1,0,0,no match
+same_code,1,20,55,1,0,0,no match
+same_code,1,20,60,1,0,0,no match
+same_code,1,20,65,1,0,0,no match
+same_code,1,20,70,1,0,0,no match
+same_code,1,20,75,1,0,0,no match
+same_code,1,20,80,1,0,0,no match
+same_code,1,20,85,1,0,0,no match
+same_code,1,20,90,1,0,0,no match
+older_code,1,20,0,1,1,0,reused
+same_code,1,25,0,1,1,0,reused
+same_code,1,25,5,1,1,0,reused
+same_code,1,25,10,1,1,0,reused
+same_code,1,25,15,1,1,0,reused
+same_code,1,25,20,1,1,0,reused
+same_code,1,25,25,1,1,0,reused
+same_code,1,25,30,1,1,0,reused
+same_code,1,25,35,1,0,0,no match
+same_code,1,25,40,1,0,0,no match
+same_code,1,25,45,1,0,0,no match
+same_code,1,25,50,1,0,0,no match
+same_code,1,25,55,1,0,0,no match
+same_code,1,25,60,1,0,0,no match
+same_code,1,25,65,1,0,0,no match
+same_code,1,25,70,1,0,0,no match
+same_code,1,25,75,1,0,0,no match
+same_code,1,25,80,1,0,0,no match
+same_code,1,25,85,1,0,0,no match
+same_code,1,25,90,1,0,0,no match
+older_code,1,25,0,1,1,0,reused
+same_code,1,29,0,1,1,0,reused
+same_code,1,29,5,1,1,0,reused
+same_code,1,29,10,1,1,0,reused
+same_code,1,29,15,1,1,0,reused
+same_code,1,29,20,1,1,0,reused
+same_code,1,29,25,1,1,0,reused
+same_code,1,29,30,1,1,0,reused
+same_code,1,29,35,1,0,0,no match
+same_code,1,29,40,1,0,0,no match
+same_code,1,29,45,1,0,0,no match
+same_code,1,29,50,1,0,0,no match
+same_code,1,29,55,1,0,0,no match
+same_code,1,29,60,1,0,0,no match
+same_code,1,29,65,1,0,0,no match
+same_code,1,29,70,1,0,0,no match
+same_code,1,29,75,1,0,0,no match
+same_code,1,29,80,1,0,0,no match
+same_code,1,29,85,1,0,0,no match
+same_code,1,29,90,1,0,0,no match
+older_code,1,29,0,1,1,0,reused

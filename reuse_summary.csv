@@ -1,0 +1,5 @@
+scenario,window,replays,replays_accepted,sent_while_still_valid,blocked_by_reuse_rule,sent_after_expiry
+same_code,0,133,0,22,22,111
+same_code,1,133,0,64,64,69
+older_code,0,7,0,0,0,7
+older_code,1,7,0,7,7,0

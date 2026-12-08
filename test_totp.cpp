@@ -97,6 +97,17 @@ void test_verifier_integration() {
   r = wideVerifier.verify(nextCode, serverTime);
   assert(r.accepted && r.matchedOffset == 1);
 
+  // After logging in with the current code, an older code that window 1 would
+  // normally accept must also be rejected as reused (RFC 6238 Section 5.2)
+  TotpVerifier replayVerifier(secret, /*window=*/1);
+  assert(replayVerifier.verify(currCode, serverTime).accepted);
+  replay = replayVerifier.verify(prevCode, serverTime);
+  assert(!replay.accepted && replay.reason == "reused");
+
+  // A replay after the code has expired is rejected as no match
+  replay = replayVerifier.verify(currCode, serverTime + 90);
+  assert(!replay.accepted && replay.reason == "no match");
+
   std::cout << "[PASS] TotpVerifier integration checks\n";
 }
 
