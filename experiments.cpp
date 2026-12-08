@@ -14,9 +14,22 @@
 // limit, the NIST maximum of 100, and a strict limit of 10, and record how many
 // guesses the verifier allowed and whether any guess got in.
 //
+// Experiment 3: reusing a code (replay)
+//
+// A real user logs in with a correct code. An attacker who saw that code
+// (shoulder-surfing, phishing, a keylogger) sends the same code again
+// 0 to 90 seconds later. We test window = 0 and 1 at several positions inside
+// the 30-second step and record whether the replay is rejected and why. A
+// fresh verifier with no reuse history is used as a control to show whether
+// the code was still valid at that moment, i.e. whether reuse blocking is what
+// stopped the attacker. A second scenario replays the code from the step
+// BEFORE the one the user logged in with, which window = 1 would otherwise
+// still accept.
+//
 // Usage: ./experiments [results.csv]
-// Writes results.csv and acceptance_summary.csv (Experiment 1) and
-// guessing_results.csv and guessing_summary.csv (Experiment 2).
+// Writes results.csv and acceptance_summary.csv (Experiment 1),
+// guessing_results.csv and guessing_summary.csv (Experiment 2), and
+// reuse_results.csv and reuse_summary.csv (Experiment 3).
 
 #include "totp.h"
 #include "verifier.h"
@@ -53,6 +66,10 @@ const int kMaxGuesses = kGuessesPerSecond * kAttackSeconds;  // 36,000
 const std::vector<int> kAttemptLimits = {0, 100, 10};  // 0 = no limit, 100 = NIST maximum
 const int kTrials = 200;
 const unsigned kSeed = 380;  // fixed seed so every run gives the same results
+
+// Experiment 3 settings
+const int kMaxReplayDelay = 90;   // replay up to 90 s after the real login
+const int kReplayDelayStride = 5;
 
 // Number of distinct codes the verifier accepts at serverTime with this window.
 int distinctValidCodes(uint64_t serverTime, int window) {
@@ -254,7 +271,110 @@ int runGuessingExperiment() {
         }
     }
 
-    std::cout << "\nWrote guessing_results.csv and guessing_summary.csv\n";
+    std::cout << "\nWrote guessing_results.csv and guessing_summary.csv\n\n";
+    return 0;
+}
+
+// Per-window totals for the Experiment 3 summary.
+struct ReuseTally {
+    int replays = 0;             // replay attempts
+    int replaysAccepted = 0;     // replays that got in (should stay 0)
+    int stillValid = 0;          // replays sent while the code was still valid
+    int blockedByReuseRule = 0;  // still-valid replays rejected with reason "reused"
+    int expired = 0;             // replays sent after the code had expired
+};
+
+int runReuseExperiment() {
+    std::ofstream out("reuse_results.csv");
+    std::ofstream summaryOut("reuse_summary.csv");
+    if (!out || !summaryOut) {
+        std::cerr << "Cannot open the reuse CSV files for writing\n";
+        return 1;
+    }
+    out << "scenario,window,position_in_step,replay_delay_s,login_accepted,"
+           "valid_without_blocking,replay_accepted,replay_reason\n";
+
+    std::map<std::string, std::map<int, ReuseTally>> tally;  // scenario -> window -> totals
+
+    // Records one replay attempt.
+    // login     = verifier the real user just logged in on (keeps its reuse history)
+    // replayAt  = server time of the replay
+    auto recordReplay = [&](const std::string& scenario, int window, int pos, int delay,
+                            bool loginOk, const std::string& code, uint64_t replayAt,
+                            TotpVerifier& login) {
+        // control: a verifier with no history tells us if the code is still valid
+        TotpVerifier control(kSecret, window);
+        const bool validWithoutBlocking = control.verify(code, replayAt).accepted;
+
+        const VerifyResult r = login.verify(code, replayAt);
+
+        out << scenario << ',' << window << ',' << pos << ',' << delay << ','
+            << (loginOk ? 1 : 0) << ',' << (validWithoutBlocking ? 1 : 0) << ','
+            << (r.accepted ? 1 : 0) << ',' << r.reason << '\n';
+
+        ReuseTally& t = tally[scenario][window];
+        ++t.replays;
+        if (r.accepted) ++t.replaysAccepted;
+        if (validWithoutBlocking) {
+            ++t.stillValid;
+            if (!r.accepted && r.reason == "reused") ++t.blockedByReuseRule;
+        } else {
+            ++t.expired;
+        }
+    };
+
+    for (int window : kWindows) {
+        for (int pos : kPositions) {
+            const uint64_t loginTime = kBaseStep * kStep + pos;
+            const std::string code = generate_totp(kSecret, loginTime, kStep);
+
+            // Scenario 1: replay the exact code the user logged in with.
+            // A new verifier per delay, so each replay only sees the one real login.
+            for (int delay = 0; delay <= kMaxReplayDelay; delay += kReplayDelayStride) {
+                TotpVerifier verifier(kSecret, window);
+                const bool loginOk = verifier.verify(code, loginTime).accepted;
+                recordReplay("same_code", window, pos, delay, loginOk, code,
+                             loginTime + delay, verifier);
+            }
+
+            // Scenario 2: the user logs in with the current code, then the attacker
+            // sends the code from the step before (e.g. one they saw earlier).
+            // Window 1 would accept it on a fresh verifier, so this checks that
+            // reuse blocking also covers older steps, not just the exact same code.
+            {
+                TotpVerifier verifier(kSecret, window);
+                const bool loginOk = verifier.verify(code, loginTime).accepted;
+                const std::string olderCode =
+                    generate_totp(kSecret, loginTime - kStep, kStep);
+                recordReplay("older_code", window, pos, 0, loginOk, olderCode,
+                             loginTime, verifier);
+            }
+        }
+    }
+
+    summaryOut << "scenario,window,replays,replays_accepted,sent_while_still_valid,"
+                  "blocked_by_reuse_rule,sent_after_expiry\n";
+
+    std::cout << "Experiment 3: replaying a code after a successful login\n\n";
+    std::cout << std::setw(12) << "scenario" << std::setw(8) << "window"
+              << std::setw(10) << "replays" << std::setw(11) << "accepted"
+              << std::setw(14) << "still valid" << std::setw(16) << "blocked (reuse)"
+              << std::setw(10) << "expired" << '\n';
+
+    for (const std::string scenario : {"same_code", "older_code"}) {
+        for (int window : kWindows) {
+            const ReuseTally& t = tally[scenario][window];
+            summaryOut << scenario << ',' << window << ',' << t.replays << ','
+                       << t.replaysAccepted << ',' << t.stillValid << ','
+                       << t.blockedByReuseRule << ',' << t.expired << '\n';
+            std::cout << std::setw(12) << scenario << std::setw(8) << window
+                      << std::setw(10) << t.replays << std::setw(11) << t.replaysAccepted
+                      << std::setw(14) << t.stillValid << std::setw(16) << t.blockedByReuseRule
+                      << std::setw(10) << t.expired << '\n';
+        }
+    }
+
+    std::cout << "\nWrote reuse_results.csv and reuse_summary.csv\n";
     return 0;
 }
 
@@ -263,5 +383,6 @@ int runGuessingExperiment() {
 int main(int argc, char* argv[]) {
     const std::string outPath = argc > 1 ? argv[1] : "results.csv";
     if (runClockOffsetExperiment(outPath) != 0) return 1;
-    return runGuessingExperiment();
+    if (runGuessingExperiment() != 0) return 1;
+    return runReuseExperiment();
 }
